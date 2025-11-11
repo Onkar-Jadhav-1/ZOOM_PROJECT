@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import io from "socket.io-client";
-import { Badge, IconButton, TextField } from '@mui/material';
+import { Badge, IconButton, TextField, Tabs, Tab, Box } from '@mui/material';
 import { Button } from '@mui/material';
 import VideocamIcon from '@mui/icons-material/Videocam';
 import VideocamOffIcon from '@mui/icons-material/VideocamOff'
@@ -11,7 +11,9 @@ import MicOffIcon from '@mui/icons-material/MicOff'
 import ScreenShareIcon from '@mui/icons-material/ScreenShare';
 import StopScreenShareIcon from '@mui/icons-material/StopScreenShare'
 import ChatIcon from '@mui/icons-material/Chat'
+import CodeIcon from '@mui/icons-material/Code'
 import server from '../environment';
+import CodeEditor from '../components/CodeEditor';
 
 const server_url = server;
 
@@ -57,6 +59,10 @@ export default function VideoMeetComponent() {
     const videoRef = useRef([])
 
     let [videos, setVideos] = useState([])
+
+    let [showCodeEditor, setShowCodeEditor] = useState(false);
+
+    let [activeTab, setActiveTab] = useState(0);
 
     // TODO
     // if(isChrome() === false) {
@@ -207,7 +213,6 @@ export default function VideoMeetComponent() {
 
 
 
-
     let getDislayMediaSuccess = (stream) => {
         console.log("HERE")
         try {
@@ -283,6 +288,11 @@ export default function VideoMeetComponent() {
             socketIdRef.current = socketRef.current.id
 
             socketRef.current.on('chat-message', addMessage)
+
+            socketRef.current.on('code-change', (data) => {
+                // Handle code changes from other users
+                console.log('Code changed by:', data.username);
+            })
 
             socketRef.current.on('user-left', (id) => {
                 setVideos((videos) => videos.filter((video) => video.socketId !== id))
@@ -468,34 +478,41 @@ export default function VideoMeetComponent() {
 
                 <div className={styles.meetVideoContainer}>
 
-                    {showModal ? <div className={styles.chatRoom}>
+                    {(showModal || showCodeEditor) ? <div className={styles.chatRoom}>
+                        <Box sx={{ width: '100%' }}>
+                            <Tabs value={activeTab} onChange={(e, newValue) => setActiveTab(newValue)}>
+                                <Tab label="Chat" />
+                                <Tab label="Code Editor" />
+                            </Tabs>
+                            
+                            {activeTab === 0 && (
+                                <div className={styles.chatContainer}>
+                                    <h1>Chat</h1>
 
-                        <div className={styles.chatContainer}>
-                            <h1>Chat</h1>
+                                    <div className={styles.chattingDisplay}>
+                                        {messages.length !== 0 ? messages.map((item, index) => {
+                                            return (
+                                                <div style={{ marginBottom: "20px" }} key={index}>
+                                                    <p style={{ fontWeight: "bold" }}>{item.sender}</p>
+                                                    <p>{item.data}</p>
+                                                </div>
+                                            )
+                                        }) : <p>No Messages Yet</p>}
+                                    </div>
 
-                            <div className={styles.chattingDisplay}>
-
-                                {messages.length !== 0 ? messages.map((item, index) => {
-
-                                    console.log(messages)
-                                    return (
-                                        <div style={{ marginBottom: "20px" }} key={index}>
-                                            <p style={{ fontWeight: "bold" }}>{item.sender}</p>
-                                            <p>{item.data}</p>
-                                        </div>
-                                    )
-                                }) : <p>No Messages Yet</p>}
-
-
-                            </div>
-
-                            <div className={styles.chattingArea}>
-                                <TextField value={message} onChange={(e) => setMessage(e.target.value)} id="outlined-basic" label="Enter Your chat" variant="outlined" />
-                                <Button variant='contained' onClick={sendMessage}>Send</Button>
-                            </div>
-
-
-                        </div>
+                                    <div className={styles.chattingArea}>
+                                        <TextField value={message} onChange={(e) => setMessage(e.target.value)} id="outlined-basic" label="Enter Your chat" variant="outlined" />
+                                        <Button variant='contained' onClick={sendMessage}>Send</Button>
+                                    </div>
+                                </div>
+                            )}
+                            
+                            {activeTab === 1 && (
+                                <div style={{ padding: '20px', height: '500px' }}>
+                                    <CodeEditor socketRef={socketRef} username={username} />
+                                </div>
+                            )}
+                        </Box>
                     </div> : <></>}
 
 
@@ -519,6 +536,10 @@ export default function VideoMeetComponent() {
                             <IconButton onClick={() => setModal(!showModal)} style={{ color: "white" }}>
                                 <ChatIcon />                        </IconButton>
                         </Badge>
+
+                        <IconButton onClick={() => setShowCodeEditor(!showCodeEditor)} style={{ color: "white" }}>
+                            <CodeIcon />
+                        </IconButton>
 
                     </div>
 

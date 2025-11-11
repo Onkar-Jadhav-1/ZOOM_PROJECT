@@ -52,10 +52,48 @@
 .chatContainer {
     position: relative;
     height: 100%;
+    display: flex;
+    flex-direction: column;
 }
 
+.chattingDisplay {
+    flex: 1;
+    overflow-y: auto;
+    max-height: 400px;
+    margin: 20px 0;
+    padding: 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background-color: #f9f9f9;
+}
 
 .chattingArea {
-    position: absolute;
-    bottom: 0;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    padding: 10px 0;
+    border-top: 1px solid #e0e0e0;
+}
+
+.chattingArea .MuiTextField-root {
+    flex: 1;
+}
+
+.messageItem {
+    margin-bottom: 15px;
+    padding: 8px;
+    border-radius: 8px;
+    background-color: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.messageSender {
+    font-weight: bold;
+    color: #1976d2;
+    margin-bottom: 4px;
+}
+
+.messageContent {
+    margin: 0;
+    word-wrap: break-word;
 }
